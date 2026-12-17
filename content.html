@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -7,465 +8,650 @@
 <title>콘텐츠 | H2HCHIVE</title>
 
 <style>
-
-*{
-    box-sizing:border-box;
+* {
+    box-sizing: border-box;
 }
 
 html,
-body{
-    margin:0;
-    width:100%;
-    min-height:100%;
+body {
+    margin: 0;
+    width: 100%;
+    min-height: 100%;
+    overflow-x: hidden;
 }
 
-body{
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-    background:#f5f6f8;
-    color:#222;
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #f5f6f8;
+    color: #222;
 }
-
-.page{
-    width:100%;
-    min-height:100vh;
-    display:flex;
-}
-
 
 /* =========================
-   사이드바
+   기본 설정
 ========================= */
 
-.sidebar{
-    width:100px;
-    min-height:100vh;
-    flex-shrink:0;
+:root {
+    --drawer-width: min(270px, 82vw);
+    --bottom-nav-height: 54px;
+}
 
-    padding:24px 6px;
+.page {
+    width: 100%;
+    min-height: 100vh;
+    overflow: hidden;
+}
 
-    background:#f5f6f8;
-    border-right:1px solid #e5e5e5;
+/* =========================
+   푸시 드로어
+========================= */
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 10000;
+
+    width: var(--drawer-width);
+    height: 100vh;
+    padding: 24px 18px;
+
+    background: #f5f6f8;
+    border-right: 1px solid #e5e5e5;
+
+    transform: translateX(-100%);
+    transition: transform .28s ease;
+
+    overflow-y: auto;
+}
+
+body.drawer-open .sidebar {
+    transform: translateX(0);
+}
+
+/* 드로어 상단 */
+
+.drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 28px;
+}
+
+.drawer-title {
+    font-size: 1.2rem;
+    font-weight: 750;
+}
+
+.drawer-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 36px;
+    height: 36px;
+
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+
+    color: #333;
+    font-size: 22px;
+
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.drawer-close:active {
+    transform: scale(.95);
+}
+
+/* 메뉴 구분선 */
+
+.menu-divider {
+    height: 1px;
+    margin: 0 0 16px;
+    background: #e5e5e5;
+}
+
+/* 카테고리 메뉴 */
+
+.menu-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.menu-link {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    min-height: 52px;
+    padding: 0 14px;
+
+    border-radius: 12px;
+
+    color: #666;
+    text-decoration: none;
+
+    font-size: 14px;
+    font-weight: 500;
 
     transition:
-        width .2s ease,
-        padding .2s ease;
+        background .2s ease,
+        color .2s ease;
+
+    -webkit-tap-highlight-color: transparent;
 }
 
-
-/* =========================
-   뒤로가기
-========================= */
-
-.back-btn{
-    display:block;
-
-    width:100%;
-
-    margin:0 0 20px;
-
-    text-align:center;
-
-    text-decoration:none;
-
-    color:#222;
-
-    font-size:1.5rem;
-    line-height:1;
+.menu-link:hover {
+    background: #fff;
+    color: #222;
 }
 
+.menu-link.active {
+    background: #fff;
+    color: #222;
+    font-weight: 650;
+
+    box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+
+.menu-icon {
+    width: 24px;
+    text-align: center;
+    font-size: 19px;
+    line-height: 1;
+}
 
 /* =========================
-   사이드바 제목
+   콘텐츠 화면
 ========================= */
 
-.sidebar-title{
-    padding:0 2px 20px;
+.app-shell {
+    width: 100%;
+    min-height: 100vh;
 
-    text-align:center;
+    background: #f5f6f8;
 
-    font-size:1.1rem;
-    font-weight:700;
+    transform: translateX(0);
+    transition: transform .28s ease;
+}
+
+body.drawer-open .app-shell {
+    transform: translateX(var(--drawer-width));
+}
+
+/* 상단 바 */
+
+.topbar {
+    display: flex;
+    align-items: center;
+
+    width: 100%;
+    height: 58px;
+    padding: 0 18px;
+
+    background: #f5f6f8;
+}
+
+.menu-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+
+    color: #222;
+    font-size: 21px;
+
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.menu-button:active {
+    transform: scale(.95);
+}
+
+/* iframe */
+
+.content {
+    width: 100%;
+    min-height: calc(
+        100vh - 58px - var(--bottom-nav-height) - env(safe-area-inset-bottom, 0px)
+    );
+}
+
+.content-frame {
+    display: block;
+
+    width: 100%;
+    height: calc(
+        100vh - 58px - var(--bottom-nav-height) - env(safe-area-inset-bottom, 0px)
+    );
+
+    border: 0;
+}
+
+/* =========================
+   하단 내비게이션
+========================= */
+
+.bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9000;
+
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+
+    background: rgba(255,255,255,.94);
+    border-top: 1px solid #e8e8e8;
+    box-shadow: 0 -2px 12px rgba(0,0,0,.04);
+
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
 
     transition:
-        opacity .15s ease,
-        height .2s ease,
-        padding .2s ease;
+        transform .25s ease,
+        opacity .2s ease;
 }
 
-
-/* =========================
-   메뉴
-========================= */
-
-.menu-list{
-    display:flex;
-    flex-direction:column;
-    gap:3px;
+.bottom-nav.hidden {
+    transform: translateY(100%);
+    opacity: 0;
+    pointer-events: none;
 }
 
-.menu-link{
-    display:flex;
+.bottom-nav a {
+    position: relative;
 
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
-    gap:5px;
+    min-height: 42px;
 
-    min-height:62px;
+    color: #777;
+    text-decoration: none;
 
-    padding:8px 3px;
+    font-size: .75rem;
+    font-weight: 600;
 
-    border-radius:10px;
-
-    color:#666;
-
-    text-decoration:none;
-
-    font-size:10px;
-    font-weight:500;
-
-    text-align:center;
-
-    transition:
-        min-height .2s ease,
-        padding .2s ease,
-        gap .2s ease,
-        color .2s ease,
-        background .2s ease;
+    -webkit-tap-highlight-color: transparent;
 }
 
-.menu-link:hover{
-    background:#fff;
-    color:#222;
+.bottom-nav a.active {
+    color: #222;
+    font-weight: 800;
 }
 
-.menu-link.active{
-    background:#fff;
+.bottom-nav a.active::before {
+    content: "";
 
-    color:#222;
+    position: absolute;
+    top: -6px;
+    left: 28%;
+    right: 28%;
 
-    font-weight:600;
+    height: 3px;
+    border-radius: 0 0 3px 3px;
 
-    box-shadow:
-        0 2px 7px rgba(0,0,0,.05);
+    background: #89CFF0;
 }
-
-.menu-icon{
-    width:auto;
-
-    text-align:center;
-
-    font-size:18px;
-
-    line-height:1;
-
-    transition:
-        font-size .2s ease,
-        transform .2s ease;
-}
-
-.menu-name{
-    white-space:nowrap;
-
-    transition:
-        opacity .15s ease,
-        height .2s ease;
-}
-
-
-/* =========================
-   클릭 후 사이드바 축소
-========================= */
-
-.sidebar.collapsed{
-    width:58px;
-
-    padding:24px 5px;
-}
-
-
-/* 제목 숨김 */
-
-.sidebar.collapsed .sidebar-title{
-    height:0;
-
-    padding:0;
-
-    opacity:0;
-
-    overflow:hidden;
-}
-
-
-/* 클릭된 메뉴 축소 */
-
-.sidebar.collapsed .menu-link.active{
-    min-height:38px;
-
-    padding:5px 3px;
-
-    gap:0;
-}
-
-
-/* 클릭된 메뉴 글자 숨김 */
-
-.sidebar.collapsed .menu-link.active .menu-name{
-    height:0;
-
-    opacity:0;
-
-    overflow:hidden;
-}
-
-
-/* 클릭된 메뉴 아이콘 축소 */
-
-.sidebar.collapsed .menu-link.active .menu-icon{
-    font-size:14px;
-}
-
-
-/* =========================
-   콘텐츠
-========================= */
-
-.content{
-    flex:1;
-
-    min-width:0;
-    min-height:100vh;
-}
-
-.content-frame{
-    display:block;
-
-    width:100%;
-    height:100vh;
-
-    border:0;
-}
-
 
 /* =========================
    모바일
 ========================= */
 
-@media(max-width:360px){
-
-    .sidebar{
-        width:88px;
-
-        padding:22px 4px;
+@media (max-width: 360px) {
+    .sidebar {
+        padding: 22px 15px;
     }
 
-    .sidebar.collapsed{
-        width:54px;
-
-        padding:22px 4px;
+    .topbar {
+        height: 54px;
+        padding: 0 14px;
     }
 
-    .back-btn{
-        margin-left:2px;
-        margin-bottom:18px;
-
-        font-size:1.4rem;
+    .content {
+        min-height: calc(
+            100vh - 54px - var(--bottom-nav-height) - env(safe-area-inset-bottom, 0px)
+        );
     }
 
-    .sidebar-title{
-        font-size:1rem;
-
-        padding-bottom:18px;
+    .content-frame {
+        height: calc(
+            100vh - 54px - var(--bottom-nav-height) - env(safe-area-inset-bottom, 0px)
+        );
     }
 
-    .menu-link{
-        min-height:58px;
-
-        font-size:9px;
+    .bottom-nav a {
+        font-size: .68rem;
     }
-
-    .menu-icon{
-        font-size:17px;
-    }
-
-    .sidebar.collapsed .menu-link.active{
-        min-height:36px;
-    }
-
-    .sidebar.collapsed .menu-link.active .menu-icon{
-        font-size:13px;
-    }
-
 }
 
+/* 모션 최소화 설정 */
 
-/* =========================
-   모바일 화면 기준
-========================= */
-
-@media(min-width:361px){
-
-    .sidebar{
-        width:100px;
+@media (prefers-reduced-motion: reduce) {
+    .sidebar,
+    .app-shell,
+    .bottom-nav {
+        transition: none;
     }
-
-    .sidebar.collapsed{
-        width:58px;
-    }
-
 }
-
 </style>
 </head>
-
 
 <body>
 
 <div class="page">
 
-
-    <!-- =========================
-         사이드바
-    ========================= -->
+    <!-- =====================
+         푸시 드로어
+    ====================== -->
 
     <aside class="sidebar" id="sidebar">
 
+        <div class="drawer-header">
+            <div class="drawer-title">콘텐츠</div>
 
-        <!-- 뒤로가기 -->
-
-        <a
-            href="index.html"
-            class="back-btn"
-            aria-label="홈으로 돌아가기"
-        >
-            ←
-        </a>
-
-
-        <!-- 제목 -->
-
-        <div class="sidebar-title">
-            콘텐츠
+            <button
+                type="button"
+                class="drawer-close"
+                id="drawer-close"
+                aria-label="메뉴 닫기"
+            >×</button>
         </div>
 
+        <div class="menu-divider"></div>
 
-        <!-- 메뉴 -->
+        <!-- 콘텐츠 카테고리 -->
 
-        <nav class="menu-list">
-
+        <nav class="menu-list" aria-label="콘텐츠 카테고리">
 
             <a
                 href="musicshow.html"
                 target="content-frame"
                 class="menu-link active"
+                aria-current="page"
+                data-name="음악방송"
             >
                 <span class="menu-icon">📺</span>
-                <span class="menu-name">음악방송</span>
+                <span>음악방송</span>
             </a>
-
 
             <a
                 href="selfcontent.html"
                 target="content-frame"
                 class="menu-link"
+                data-name="자체 콘텐츠"
             >
                 <span class="menu-icon">▶️</span>
-                <span class="menu-name">자체 콘텐츠</span>
+                <span>자체 콘텐츠</span>
             </a>
-
 
             <a
                 href="external.html"
                 target="content-frame"
                 class="menu-link"
+                data-name="외부 콘텐츠"
             >
                 <span class="menu-icon">📹</span>
-                <span class="menu-name">외부 콘텐츠</span>
+                <span>외부 콘텐츠</span>
             </a>
-
 
             <a
                 href="radio.html"
                 target="content-frame"
                 class="menu-link"
+                data-name="라디오"
             >
                 <span class="menu-icon">📻</span>
-                <span class="menu-name">라디오</span>
+                <span>라디오</span>
             </a>
-
 
             <a
                 href="weverse.html"
                 target="content-frame"
                 class="menu-link"
+                data-name="위버스 라이브"
             >
                 <span class="menu-icon">📶</span>
-                <span class="menu-name">위버스 라이브</span>
+                <span>위버스 라이브</span>
             </a>
-
 
         </nav>
 
     </aside>
 
+    <!-- =====================
+         메인 콘텐츠
+    ====================== -->
 
-    <!-- =========================
-         콘텐츠 영역
-    ========================= -->
+    <main class="app-shell" id="app-shell">
 
-    <main class="content">
+        <!-- 상단 바 -->
 
-        <iframe
-            name="content-frame"
-            src="musicshow.html"
-            class="content-frame"
-            title="콘텐츠"
-        ></iframe>
+        <header class="topbar">
+
+            <button
+                type="button"
+                class="menu-button"
+                id="menu-button"
+                aria-label="카테고리 메뉴 열기"
+                aria-expanded="false"
+            >☰</button>
+
+        </header>
+
+        <!-- 콘텐츠 표시 영역 -->
+
+        <section class="content">
+
+            <iframe
+                name="content-frame"
+                id="content-frame"
+                src="musicshow.html"
+                class="content-frame"
+                title="콘텐츠"
+            ></iframe>
+
+        </section>
 
     </main>
 
+    <!-- =====================
+         공통 하단 내비게이션
+    ====================== -->
+
+    <nav class="bottom-nav" id="bottom-nav" aria-label="주요 메뉴">
+
+        <a href="stream.html">
+            스밍
+        </a>
+
+        <a href="schedule.html">
+            일정
+        </a>
+
+        <a href="index.html">
+            홈
+        </a>
+
+        <a
+            href="content.html"
+            class="active"
+            aria-current="page"
+        >
+            콘텐츠
+        </a>
+
+        <a href="archive.html">
+            아카이브
+        </a>
+
+    </nav>
 
 </div>
 
-
 <script>
+const sidebar = document.getElementById("sidebar");
+const menuButton = document.getElementById("menu-button");
+const closeButton = document.getElementById("drawer-close");
+const menuLinks = document.querySelectorAll(".menu-link");
+const contentFrame = document.getElementById("content-frame");
+const bottomNav = document.getElementById("bottom-nav");
 
-const sidebar =
-    document.getElementById("sidebar");
+/* =========================
+   드로어 열기 / 닫기
+========================= */
 
-const menuLinks =
-    document.querySelectorAll(".menu-link");
+function openDrawer() {
+    document.body.classList.add("drawer-open");
+    menuButton.setAttribute("aria-expanded", "true");
+}
 
+function closeDrawer() {
+    document.body.classList.remove("drawer-open");
+    menuButton.setAttribute("aria-expanded", "false");
+}
+
+menuButton.addEventListener("click", () => {
+    if (document.body.classList.contains("drawer-open")) {
+        closeDrawer();
+    } else {
+        openDrawer();
+    }
+});
+
+closeButton.addEventListener("click", closeDrawer);
+
+/* =========================
+   카테고리 선택
+========================= */
 
 menuLinks.forEach(link => {
 
     link.addEventListener("click", () => {
 
-
-        /* =========================
-           선택 상태 변경
-        ========================= */
-
         menuLinks.forEach(item => {
             item.classList.remove("active");
+            item.removeAttribute("aria-current");
         });
 
         link.classList.add("active");
+        link.setAttribute("aria-current", "page");
 
-
-        /* =========================
-           실제 클릭 이후에만 축소
-        ========================= */
-
-        sidebar.classList.add("collapsed");
-
+        closeDrawer();
     });
 
 });
 
-</script>
+/* =========================
+   드로어 외부 클릭
+========================= */
 
+document.addEventListener("click", event => {
+
+    if (!document.body.classList.contains("drawer-open")) {
+        return;
+    }
+
+    if (
+        !sidebar.contains(event.target) &&
+        !menuButton.contains(event.target)
+    ) {
+        closeDrawer();
+    }
+
+});
+
+/* =========================
+   ESC 키로 닫기
+========================= */
+
+document.addEventListener("keydown", event => {
+
+    if (event.key === "Escape") {
+        closeDrawer();
+    }
+
+});
+
+/* =========================
+   하단 메뉴 스크롤 제어
+========================= */
+
+let lastScrollY = 0;
+let scrollStopTimer = null;
+
+function showBottomNav() {
+    bottomNav.classList.remove("hidden");
+}
+
+function hideBottomNav() {
+    bottomNav.classList.add("hidden");
+}
+
+function handleBottomNavScroll(currentScrollY) {
+
+    const scrollDifference = currentScrollY - lastScrollY;
+
+    clearTimeout(scrollStopTimer);
+
+    if (currentScrollY <= 10) {
+        showBottomNav();
+    } else if (scrollDifference > 5) {
+        hideBottomNav();
+    } else if (scrollDifference < -5) {
+        showBottomNav();
+    }
+
+    lastScrollY = currentScrollY;
+
+    scrollStopTimer = setTimeout(() => {
+        showBottomNav();
+    }, 200);
+}
+
+/* 부모 페이지 스크롤 */
+
+window.addEventListener("scroll", () => {
+    handleBottomNavScroll(window.scrollY);
+}, { passive: true });
+
+/* iframe 내부 페이지 스크롤 */
+
+contentFrame.addEventListener("load", () => {
+
+    try {
+
+        const frameWindow = contentFrame.contentWindow;
+
+        lastScrollY = frameWindow.scrollY;
+
+        frameWindow.addEventListener("scroll", () => {
+            handleBottomNavScroll(frameWindow.scrollY);
+        }, { passive: true });
+
+    } catch (error) {
+        showBottomNav();
+    }
+
+});
+</script>
 
 </body>
 </html>

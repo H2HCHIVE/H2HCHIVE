@@ -2,122 +2,1257 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f5f6f8">
-  <title>H2HCHIVE</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+<title>H2HCHIVE</title>
 
-    body {
-      min-height: 100vh;
-      margin: 0;
-      padding: 24px 24px 124px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #f5f6f8;
-      color: #222;
-    }
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#f5f6f8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+
+<style>
+html {
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", sans-serif;
+    background: #f5f6f8;
+    color: #222;
+    overscroll-behavior-y: none;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+}
+
+body.menu-open {
+    overflow: hidden;
+}
+
+/* =========================
+   MAIN CONTAINER
+   ========================= */
+
+.container {
+    width: 100%;
+    max-width: 460px;
+    margin: 0 auto;
+    padding: 20px 24px 32px;
+}
+
+.header {
+    margin-bottom: 24px;
+}
+
+/* =========================
+   D-DAY
+   ========================= */
+
+#dday-container {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    width: 100%;
+    min-height: 60px;
+    overflow: visible;
+}
+
+#dday-box {
+    position: relative;
+    grid-column: 1;
+    grid-row: 1;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 6px 56px;
+    text-align: center;
+    touch-action: pan-y;
+    user-select: none;
+}
+
+#dday-text {
+    font-size: 1.1rem;
+    font-weight: 800;
+}
+
+#dday-label {
+    font-size: 1.6rem;
+    font-weight: 900;
+}
+
+.dday-menu-button {
+    position: relative;
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: end;
+    align-self: center;
+    z-index: 2;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    color: #222;
+    font-family: inherit;
+    font-size: 30px;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.dday-menu-button:active {
+    transform: scale(.96);
+}
+
+#dday-box.slide-out-left {
+    animation: ddaySlideOutLeft .4s ease forwards;
+}
+
+#dday-box.slide-out-right {
+    animation: ddaySlideOutRight .4s ease forwards;
+}
+
+#dday-box.slide-in-left {
+    animation: ddaySlideInLeft .4s ease forwards;
+}
+
+#dday-box.slide-in-right {
+    animation: ddaySlideInRight .4s ease forwards;
+}
+
+@keyframes ddaySlideOutLeft {
+    from { opacity: 1; transform: translateX(0); }
+    to { opacity: 0; transform: translateX(-30px); }
+}
+
+@keyframes ddaySlideOutRight {
+    from { opacity: 1; transform: translateX(0); }
+    to { opacity: 0; transform: translateX(30px); }
+}
+
+@keyframes ddaySlideInLeft {
+    from { opacity: 0; transform: translateX(30px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes ddaySlideInRight {
+    from { opacity: 0; transform: translateX(-30px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+#dday-indicator {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    margin: 5px 0;
+}
+
+.dday-dot {
+    font-size: 8px;
+    line-height: 1;
+    color: #d5d5d5;
+    transition: color .25s ease, transform .25s ease;
+}
+
+.dday-dot.active {
+    color: #89CFF0;
+    transform: scale(1.15);
+}
+
+/* =========================
+   SCHEDULE / MISSION / PLAYER
+   ========================= */
+
+.todo-section {
+    margin: 25px 0;
+}
+
+.todo-box {
+    background: #fff;
+    border-radius: 18px;
+    padding: 17px;
+    box-shadow: 0 4px 12px rgba(0,0,0,.06);
+    line-height: 2;
+    overflow-wrap: anywhere;
+}
+
+.todo-header {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+}
+
+.mission-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin: 8px 0;
+}
+
+.mission-row span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.mission-btn {
+    flex-shrink: 0;
+    background: #222;
+    color: #fff;
+    text-decoration: none;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: .8rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+#iconic-heart-count {
+    font-variant-numeric: tabular-nums;
+}
+
+/* =========================
+   MINI PLAYER - CONTENT BOX
+   ========================= */
+
+.kst-player {
+    width: 100%;
+    min-height: 0;
+    background: #fff;
+    border-radius: 18px;
+    padding: 17px;
+    box-shadow: 0 4px 12px rgba(0,0,0,.06);
+    display: block;
+    position: static;
+    border: none;
+    z-index: auto;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+.kst-player-info {
+    min-width: 0;
+    width: 100%;
+    overflow: hidden;
+}
+
+.kst-player-song {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.kst-player-title {
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 18px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #222;
+}
+
+.kst-player-number {
+    font-size: 9px;
+    font-weight: 600;
+    color: #89CFF0;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.kst-player-time {
+    font-size: 11px;
+    color: #888;
+    line-height: 16px;
+}
+
+.kst-player-progress {
+    width: 100%;
+    height: 3px;
+    margin-top: 5px;
+    background: #e5e5e5;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.kst-player-progress-bar {
+    width: 0%;
+    height: 100%;
+    background: #89CFF0;
+    transition: width .5s linear;
+}
+
+/* =========================
+   MV SWIPER
+   ========================= */
+
+.mvSwiper {
+    position: relative;
+    width: 100%;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #000;
+    box-shadow: 0 4px 12px rgba(0,0,0,.07);
+}
+
+.mvSwiper .swiper-slide {
+    background: #000;
+}
+
+.mvSwiper iframe {
+    display: block;
+    width: 100%;
+    height: clamp(170px, 48vw, 220px);
+    border: 0;
+}
+
+/* 하단 중앙 캡슐형 페이지네이션 */
+
+.mvSwiper .swiper-pagination {
+    position: absolute;
+    top: auto;
+    bottom: 12px;
+    left: 50%;
+    right: auto;
+    width: auto;
+    min-width: 0;
+    height: 36px;
+    padding: 0 15px;
+    margin: 0;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    z-index: 20;
+
+    background: rgba(35, 35, 35, .18);
+    border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 999px;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.mvSwiper .swiper-pagination-bullet {
+    width: 7px;
+    height: 7px;
+    margin: 0 !important;
+    background: rgba(255, 255, 255, .65);
+    opacity: 1;
+    flex-shrink: 0;
+    transition: background .2s ease, transform .2s ease;
+}
+
+.mvSwiper .swiper-pagination-bullet-active {
+    background: #fff;
+    transform: scale(1.15);
+}
+
+/* =========================
+   FULLSCREEN MENU
+   ========================= */
+
+.fullscreen-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 20000;
+    display: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: #f5f6f8;
+    padding:
+        calc(20px + env(safe-area-inset-top, 0px))
+        24px
+        calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+.fullscreen-menu.open {
+    display: block;
+}
+
+.fullscreen-menu-header {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    max-width: 420px;
+    margin: 0 auto 24px;
+}
+
+.fullscreen-menu-close {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    background: #fff;
+    color: #222;
+    font-family: inherit;
+    font-size: 26px;
+    cursor: pointer;
+}
+
+.fullscreen-menu-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 420px;
+    margin: 0 auto;
+}
+
+.fullscreen-menu-item {
+    width: 100%;
+    min-height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 17px;
+    border: none;
+    border-radius: 15px;
+    background: #fff;
+    color: #222;
+    text-align: left;
+    text-decoration: none;
+    font-family: inherit;
+    font-size: .96rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0,0,0,.04);
+}
+
+.fullscreen-menu-item:active {
+    transform: scale(.99);
+}
+
+/* 공식 계정은 항상 열린 상태 */
+
+.fullscreen-sns {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    padding: 16px 8px;
+    border-radius: 15px;
+    background: #fff;
+}
+
+.fullscreen-sns a {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 5px 0;
+    color: #444;
+    text-decoration: none;
+    font-size: .72rem;
+    font-weight: 600;
+}
+
+.fullscreen-sns a:active {
+    opacity: .65;
+}
+
+.fullscreen-sns img {
+    width: 28px;
+    height: 28px;
+    display: block;
+    object-fit: contain;
+}
+
+/* 저작권 안내 */
+
+.fullscreen-menu-copyright {
+    max-width: 420px;
+    margin: 18px auto 0;
+    padding: 8px 2px;
+    font-size: .68rem;
+    line-height: 1.8;
+    color: #777;
+    overflow-wrap: anywhere;
+}
+
+.fullscreen-menu-copyright strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #444;
+    font-size: .78rem;
+    font-weight: 800;
+}
+
+/* =========================
+   FIXED BOTTOM NAVIGATION
+   ========================= */
+
+.bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9000;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: rgba(255,255,255,.97);
+    border-top: 1px solid #e8e8e8;
+    box-shadow: 0 -3px 14px rgba(0,0,0,.06);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.bottom-nav a {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 42px;
+    padding: 0 2px;
+    color: #777;
+    text-decoration: none;
+    font-size: .75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.bottom-nav a.active {
+    color: #222;
+    font-weight: 800;
+    position: relative;
+}
+
+.bottom-nav a.active::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: 28%;
+    right: 28%;
+    height: 3px;
+    border-radius: 4px;
+    background: #89CFF0;
+}
+
+/* =========================
+   RESPONSIVE
+   ========================= */
+
+@media (max-width: 360px) {
     .container {
-      width: 100%;
-      max-width: 420px;
-      padding: 40px 24px;
-      text-align: center;
+        padding-left: 20px;
+        padding-right: 20px;
     }
 
-    .logo {
-      margin-bottom: 32px;
-      font-size: 2rem;
-      font-weight: 900;
-      letter-spacing: 0.04em;
+    .bottom-nav a {
+        font-size: .68rem;
     }
 
-    .title {
-      margin-bottom: 14px;
-      font-size: 1.25rem;
-      font-weight: 800;
-      word-break: keep-all;
+    .fullscreen-menu {
+        padding-left: 20px;
+        padding-right: 20px;
     }
 
-    .description {
-      margin: 0;
-      color: #777;
-      font-size: 0.95rem;
-      line-height: 1.7;
-      word-break: keep-all;
+    .fullscreen-sns {
+        gap: 5px;
     }
 
-    .loading {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 8px;
-      margin-top: 30px;
+    .todo-box,
+    .kst-player {
+        padding: 15px;
     }
-
-    .loading span {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #89CFF0;
-      opacity: 0.25;
-      animation: dotLoading 1.2s infinite ease-in-out;
-    }
-
-    .loading span:nth-child(1) {
-      animation-delay: 0s;
-    }
-
-    .loading span:nth-child(2) {
-      animation-delay: 0.2s;
-    }
-
-    .loading span:nth-child(3) {
-      animation-delay: 0.4s;
-    }
-
-    @keyframes dotLoading {
-      0%, 60%, 100% {
-        opacity: 0.25;
-        transform: translateY(0);
-      }
-
-      30% {
-        opacity: 1;
-        transform: translateY(-5px);
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .loading span {
-        animation: none;
-        opacity: 0.7;
-      }
-    }
-  </style>
+}
+</style>
 </head>
 
 <body>
-  <main class="container">
-    <div class="logo">H2HCHIVE</div>
 
-    <div class="title">아카이브 개선 중입니다.</div>
+<div class="container">
 
-    <p class="description">
-      더 나은 서비스를 위해 아카이브를 정비하고 있습니다.
-    </p>
+    <div class="header">
 
-    <div class="loading" aria-label="로딩 중">
-      <span></span>
-      <span></span>
-      <span></span>
+        <div id="dday-container">
+
+            <div id="dday-box">
+                <div id="dday-text"></div>
+                <div id="dday-label"></div>
+            </div>
+
+            <button
+                type="button"
+                class="dday-menu-button"
+                id="open-fullscreen-menu"
+                aria-label="전체 메뉴 열기">
+                ≡
+            </button>
+
+        </div>
+
+        <div id="dday-indicator"></div>
+
+        <div class="swiper mvSwiper">
+            <div class="swiper-wrapper">
+
+                <div class="swiper-slide">
+                    <iframe
+                        loading="lazy"
+                        src="https://www.youtube.com/embed/lu9GinsuyUQ"
+                        title="Next Chapter"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowfullscreen>
+                    </iframe>
+                </div>
+
+                <div class="swiper-slide">
+                    <iframe
+                        loading="lazy"
+                        src="https://www.youtube.com/embed/gNUMxMuxH20"
+                        title="Moonride"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowfullscreen>
+                    </iframe>
+                </div>
+
+                <div class="swiper-slide">
+                    <iframe
+                        loading="lazy"
+                        src="https://www.youtube.com/embed/chl0R8C4NJ8"
+                        title="ICONIC HEART"
+                        allowfullscreen>
+                    </iframe>
+                </div>
+
+                <div class="swiper-slide">
+                    <iframe
+                        loading="lazy"
+                        src="https://www.youtube.com/embed/1VqxWNwgf5Q"
+                        title="Lemon Tang"
+                        allowfullscreen>
+                    </iframe>
+                </div>
+
+            </div>
+
+            <div class="swiper-pagination"></div>
+        </div>
+
     </div>
-  </main>
+
+    <!-- 1. 오늘의 일정 -->
+    <section class="todo-section">
+        <div class="todo-box">
+            <div class="todo-header">📅 오늘의 일정</div>
+            <div id="today-schedule">오늘 일정을 확인하는 중입니다...</div>
+        </div>
+    </section>
+
+    <!-- 2. 오늘의 미션 -->
+    <section class="todo-section">
+        <div class="todo-box">
+            <div class="todo-header">📍 오늘의 미션</div>
+            <div id="mission-list"></div>
+        </div>
+    </section>
+
+    <!-- 3. 미니 플레이어 -->
+    <section class="todo-section">
+        <div class="kst-player">
+            <div class="todo-header">🎧 미니 플레이어</div>
+
+            <div class="kst-player-info">
+                <div class="kst-player-song">
+                    <div id="kst-player-title" class="kst-player-title">-</div>
+                    <div id="kst-player-number" class="kst-player-number">17 / 19</div>
+                </div>
+
+                <div id="kst-player-time" class="kst-player-time">0:00 / 3:09</div>
+
+                <div class="kst-player-progress">
+                    <div id="kst-player-progress-bar" class="kst-player-progress-bar"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. 스밍 누적 -->
+    <section class="todo-section">
+        <div class="todo-box">
+            <div class="todo-header">💜 스밍이 끊기지 않았다면</div>
+            <div style="font-weight:700;">
+                ICONIC HEART (Korean.ver) 누적
+                <span id="iconic-heart-count">0</span>회
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<!-- FULLSCREEN MENU -->
+<div
+    class="fullscreen-menu"
+    id="fullscreen-menu"
+    role="dialog"
+    aria-modal="true"
+    aria-label="전체 메뉴"
+    aria-hidden="true">
+
+    <div class="fullscreen-menu-header">
+        <button
+            type="button"
+            class="fullscreen-menu-close"
+            id="close-fullscreen-menu"
+            aria-label="메뉴 닫기">
+            ×
+        </button>
+    </div>
+
+    <nav class="fullscreen-menu-list" aria-label="사이트 정보">
+
+        <div
+            style="
+                font-size: .96rem;
+                font-weight: 800;
+                padding: 4px 2px 0;
+            ">
+            공식 계정
+        </div>
+
+        <div class="fullscreen-sns" id="fullscreen-sns">
+
+            <a
+                href="https://www.instagram.com/hearts2hearts"
+                target="_blank"
+                rel="noopener noreferrer">
+                <img
+                    src="instargram-logo.svg"
+                    alt="Instagram"
+                    onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/instagram.svg'">
+                <span>Instagram</span>
+            </a>
+
+            <a
+                href="https://x.com/Hearts2Hearts"
+                target="_blank"
+                rel="noopener noreferrer">
+                <img
+                    src="x-logo.svg"
+                    alt="X"
+                    onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/x.svg'">
+                <span>X</span>
+            </a>
+
+            <a
+                href="https://youtube.com/@hearts2hearts.official"
+                target="_blank"
+                rel="noopener noreferrer">
+                <img
+                    src="youtube-logo.svg"
+                    alt="YouTube"
+                    onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/youtube.svg'">
+                <span>YouTube</span>
+            </a>
+
+            <a
+                href="https://weverse.io/hearts2hearts/highlight"
+                target="_blank"
+                rel="noopener noreferrer">
+                <img
+                    src="weverse-logo.svg"
+                    alt="Weverse"
+                    onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/weverse.svg'">
+                <span>Weverse</span>
+            </a>
+
+        </div>
+
+        <a href="mailto:h2hchive0224@gmail.com" class="fullscreen-menu-item">
+            <span>문의 및 제보</span>
+        </a>
+
+    </nav>
+
+    <div class="fullscreen-menu-copyright">
+        <strong>저작권 및 안내</strong>
+        본 페이지는 팬이 제작 &amp; 운영하는 비공식 팬페이지입니다.<br>
+        직접 제작한 자료를 제외한 모든 콘텐츠의 저작권은 소속사 및 각 콘텐츠의 권리자(방송사 등)에게 있습니다.
+    </div>
+
+</div>
+
+<!-- FIXED BOTTOM NAVIGATION -->
+<nav class="bottom-nav" aria-label="주요 메뉴">
+    <a href="stream.html">스밍</a>
+    <a href="schedule.html">일정</a>
+    <a href="index.html" class="active" aria-current="page">홈</a>
+    <a href="content.html">콘텐츠</a>
+    <a href="archive.html">아카이브</a>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+<script>
+/* =========================
+   FULLSCREEN MENU
+   ========================= */
+
+const fullscreenMenu = document.getElementById("fullscreen-menu");
+const openFullscreenMenu = document.getElementById("open-fullscreen-menu");
+const closeFullscreenMenu = document.getElementById("close-fullscreen-menu");
+
+function openMenu() {
+    fullscreenMenu.classList.add("open");
+    fullscreenMenu.setAttribute("aria-hidden", "false");
+    document.body.classList.add("menu-open");
+    closeFullscreenMenu.focus();
+}
+
+function closeMenu() {
+    fullscreenMenu.classList.remove("open");
+    fullscreenMenu.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("menu-open");
+    openFullscreenMenu.focus();
+}
+
+openFullscreenMenu.addEventListener("click", openMenu);
+closeFullscreenMenu.addEventListener("click", closeMenu);
+
+document.addEventListener("keydown", function (event) {
+    if (
+        event.key === "Escape" &&
+        fullscreenMenu.classList.contains("open")
+    ) {
+        closeMenu();
+    }
+});
+
+/* =========================
+   MISSION
+   ========================= */
+
+function toKSTDate(str) {
+    return new Date(str + "T00:00:00+09:00");
+}
+
+const mission = document.getElementById("mission-list");
+
+const schedules = [
+    {
+        start: "2026-12-08",
+        end: "2027-01-03",
+        items: [
+            {
+                text: "🗳GDA 인기상 본상 투표하기",
+                link: "https://www.myloveidol.com/awards/gda2026/?locale=ko&tab=info"
+            }
+        ]
+    }
+];
+
+const now = new Date();
+let currentMission = [];
+
+for (const s of schedules) {
+    const start = toKSTDate(s.start);
+    const end = toKSTDate(s.end);
+
+    end.setHours(23, 59, 59, 999);
+
+    if (now >= start && now <= end) {
+        currentMission.push(...s.items);
+    }
+}
+
+mission.innerHTML = currentMission.length
+    ? currentMission.map(item => `
+        <div class="mission-row">
+            <span>✅️ ${item.text}</span>
+            <a class="mission-btn"
+               href="${item.link}"
+               target="_blank"
+               rel="noopener noreferrer">바로가기</a>
+        </div>
+    `).join("")
+    : "진행 중인 미션이 없습니다.";
+
+/* =========================
+   D-DAY
+   ========================= */
+
+const ddayList = [
+    {
+        name: "🌻에이나 생일",
+        date: "2026-12-20T00:00:00+09:00",
+        type: "dday"
+    },
+    {
+        name: "🎉데뷔",
+        date: "2025-02-24T00:00:00+09:00",
+        type: "debut"
+    }
+];
+
+let ddayIndex = 0;
+
+const ddayBox = document.getElementById("dday-box");
+const ddayText = document.getElementById("dday-text");
+const ddayLabel = document.getElementById("dday-label");
+const ddayIndicator = document.getElementById("dday-indicator");
+
+ddayIndicator.innerHTML = ddayList.map((item, index) => `
+    <span class="dday-dot ${index === 0 ? "active" : ""}" data-index="${index}">●</span>
+`).join("");
+
+function updateDdayIndicator() {
+    const dots = ddayIndicator.querySelectorAll(".dday-dot");
+
+    dots.forEach((dot, index) => {
+        dot.classList.toggle("active", index === ddayIndex);
+    });
+}
+
+function updateDday() {
+    const item = ddayList[ddayIndex];
+    const nowDate = new Date();
+    const target = new Date(item.date);
+
+    ddayText.textContent = item.name;
+
+    const diff = target - nowDate;
+    const day = Math.ceil(diff / (1000 * 60 * 60 * 24));
+
+    if (item.type === "debut") {
+        const start = new Date(2025, 1, 24);
+
+        const todayDate = new Date(
+            nowDate.getFullYear(),
+            nowDate.getMonth(),
+            nowDate.getDate()
+        );
+
+        const diffDays = Math.floor(
+            (todayDate - start) / (1000 * 60 * 60 * 24)
+        ) + 1;
+
+        ddayLabel.textContent = `D+${diffDays}`;
+        updateDdayIndicator();
+        return;
+    }
+
+    ddayLabel.textContent = diff > 0 ? `D-${day}` : "D-DAY";
+    updateDdayIndicator();
+}
+
+let ddayAnimating = false;
+let ddayTimer;
+
+function resetDdayTimer() {
+    clearTimeout(ddayTimer);
+
+    ddayTimer = setTimeout(function () {
+        moveDday(1);
+    }, 10000);
+}
+
+function moveDday(dir = 1) {
+    if (ddayAnimating) return;
+
+    ddayAnimating = true;
+    clearTimeout(ddayTimer);
+
+    ddayBox.classList.remove(
+        "slide-in-left",
+        "slide-in-right",
+        "slide-out-left",
+        "slide-out-right"
+    );
+
+    ddayBox.classList.add(
+        dir > 0 ? "slide-out-left" : "slide-out-right"
+    );
+
+    setTimeout(function () {
+        ddayIndex += dir;
+
+        if (ddayIndex < 0) {
+            ddayIndex = ddayList.length - 1;
+        }
+
+        if (ddayIndex >= ddayList.length) {
+            ddayIndex = 0;
+        }
+
+        updateDday();
+
+        ddayBox.classList.remove("slide-out-left", "slide-out-right");
+
+        ddayBox.classList.add(
+            dir > 0 ? "slide-in-left" : "slide-in-right"
+        );
+
+        setTimeout(function () {
+            ddayBox.classList.remove("slide-in-left", "slide-in-right");
+            ddayAnimating = false;
+            resetDdayTimer();
+        }, 400);
+
+    }, 400);
+}
+
+updateDday();
+resetDdayTimer();
+
+/* D-DAY SWIPE */
+
+let ddayTouchStartX = 0;
+let ddayTouchStartY = 0;
+
+ddayBox.addEventListener("touchstart", function (e) {
+    ddayTouchStartX = e.touches[0].clientX;
+    ddayTouchStartY = e.touches[0].clientY;
+}, { passive: true });
+
+ddayBox.addEventListener("touchend", function (e) {
+    const endX = e.changedTouches[0].clientX;
+    const endY = e.changedTouches[0].clientY;
+
+    const distanceX = endX - ddayTouchStartX;
+    const distanceY = endY - ddayTouchStartY;
+
+    if (Math.abs(distanceX) > Math.abs(distanceY)) {
+        if (distanceX > 50) {
+            moveDday(-1);
+        } else if (distanceX < -50) {
+            moveDday(1);
+        }
+    }
+}, { passive: true });
+
+/* =========================
+   KST SYNC PLAYLIST
+   ========================= */
+
+const kstStartTime = new Date("2026-10-05T18:30:00+09:00");
+const kstStartIndex = 16;
+
+const kstPlaylist = [
+    { title: "Lemon Tang", duration: 163 },
+    { title: "ICONIC HEART (Korean.ver)", duration: 189 },
+    { title: "RUDE!", duration: 200 },
+    { title: "FOCUS", duration: 178 },
+    { title: "Moonride", duration: 177 },
+    { title: "Lemon Tang", duration: 163 },
+    { title: "ICONIC HEART (Japanese.ver)", duration: 189 },
+    { title: "RUDE!", duration: 200 },
+    { title: "STYLE", duration: 210 },
+    { title: "15-LOVE", duration: 155 },
+    { title: "Lemon Tang", duration: 163 },
+    { title: "ICONIC HEART (Korean.ver)", duration: 189 },
+    { title: "RUDE!", duration: 200 },
+    { title: "FOCUS", duration: 178 },
+    { title: "ICONIC HEART (Japanese.ver)", duration: 189 },
+    { title: "Lemon Tang", duration: 163 },
+    { title: "ICONIC HEART (Korean.ver)", duration: 189 },
+    { title: "RUDE!", duration: 200 },
+    { title: "STYLE", duration: 210 }
+];
+
+const kstTotalDuration = kstPlaylist.reduce(
+    (total, song) => total + song.duration, 0
+);
+
+const kstStartOffset = kstPlaylist
+    .slice(0, kstStartIndex)
+    .reduce((total, song) => total + song.duration, 0);
+
+const kstPlayerTitle = document.getElementById("kst-player-title");
+const kstPlayerNumber = document.getElementById("kst-player-number");
+const kstPlayerTime = document.getElementById("kst-player-time");
+const kstPlayerProgress = document.getElementById("kst-player-progress-bar");
+
+function formatKstTime(seconds) {
+    seconds = Math.max(0, Math.floor(seconds));
+
+    const minutes = Math.floor(seconds / 60);
+    const remaining = seconds % 60;
+
+    return minutes + ":" + String(remaining).padStart(2, "0");
+}
+
+function getKstPlayerPosition() {
+    const nowMs = Date.now();
+    const startMs = kstStartTime.getTime();
+
+    if (nowMs < startMs) {
+        return { index: kstStartIndex, position: 0 };
+    }
+
+    const elapsed = Math.floor((nowMs - startMs) / 1000);
+    const cyclePosition = (kstStartOffset + elapsed) % kstTotalDuration;
+
+    let accumulated = 0;
+
+    for (let i = 0; i < kstPlaylist.length; i++) {
+        const song = kstPlaylist[i];
+        const songEnd = accumulated + song.duration;
+
+        if (cyclePosition < songEnd) {
+            return {
+                index: i,
+                position: cyclePosition - accumulated
+            };
+        }
+
+        accumulated = songEnd;
+    }
+
+    return { index: kstStartIndex, position: 0 };
+}
+
+function updateKstPlayer() {
+    const current = getKstPlayerPosition();
+    const song = kstPlaylist[current.index];
+    const position = current.position;
+
+    kstPlayerTitle.textContent = song.title;
+
+    kstPlayerNumber.textContent =
+        `${current.index + 1} / ${kstPlaylist.length}`;
+
+    kstPlayerTime.textContent =
+        formatKstTime(position) + " / " + formatKstTime(song.duration);
+
+    const progress = (position / song.duration) * 100;
+
+    kstPlayerProgress.style.width =
+        Math.min(100, Math.max(0, progress)) + "%";
+}
+
+setInterval(updateKstPlayer, 1000);
+updateKstPlayer();
+
+/* =========================
+   ICONIC HEART COUNTER
+   ========================= */
+
+const iconicHeartCompletionOffsets = [189, 951, 2775];
+
+function getIconicHeartCount() {
+    const nowMs = Date.now();
+    const startMs = kstStartTime.getTime();
+
+    if (nowMs < startMs) return 0;
+
+    const elapsed = Math.floor((nowMs - startMs) / 1000);
+    const completedCycles = Math.floor(elapsed / kstTotalDuration);
+    const currentCyclePosition = elapsed % kstTotalDuration;
+
+    let count = completedCycles * 3;
+
+    for (const offset of iconicHeartCompletionOffsets) {
+        if (currentCyclePosition >= offset) {
+            count++;
+        }
+    }
+
+    return count;
+}
+
+function updateIconicHeartCount() {
+    const el = document.getElementById("iconic-heart-count");
+
+    if (el) {
+        el.textContent = getIconicHeartCount().toLocaleString("ko-KR");
+    }
+}
+
+setInterval(updateIconicHeartCount, 1000);
+updateIconicHeartCount();
+
+/* =========================
+   TODAY SCHEDULE
+   ========================= */
+
+const todaySchedule = document.getElementById("today-schedule");
+
+const todayObj = new Date();
+const yyyy = todayObj.getFullYear();
+const mm = String(todayObj.getMonth() + 1).padStart(2, "0");
+const dd = String(todayObj.getDate()).padStart(2, "0");
+
+const todayKey = `${yyyy}-${mm}-${dd}`;
+const scheduleFile = `./schedule-${yyyy}.json`;
+
+fetch(scheduleFile)
+    .then(res => {
+        if (!res.ok) {
+            throw new Error(`${scheduleFile} 로드 실패`);
+        }
+
+        return res.json();
+    })
+    .then(scheduleData => {
+        if (scheduleData && scheduleData[todayKey]) {
+            todaySchedule.innerHTML =
+                scheduleData[todayKey].replace(/\n/g, "<br>");
+        } else {
+            todaySchedule.textContent = "오늘 일정이 없습니다.";
+        }
+    })
+    .catch(() => {
+        todaySchedule.textContent = "오늘 일정이 없습니다.";
+    });
+
+/* =========================
+   MV SWIPER
+   ========================= */
+
+const mvSwiper = new Swiper(".mvSwiper", {
+    loop: true,
+    spaceBetween: 0,
+    centeredSlides: false,
+
+    allowTouchMove: true,
+    simulateTouch: true,
+    touchEventsTarget: "container",
+
+    threshold: 8,
+    touchAngle: 45,
+    resistanceRatio: 0.85,
+
+    preventClicks: true,
+    preventClicksPropagation: true,
+
+    pagination: {
+        el: ".mvSwiper .swiper-pagination",
+        clickable: true
+    }
+});
+</script>
+
 </body>
 </html>

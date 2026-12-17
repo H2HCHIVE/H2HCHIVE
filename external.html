@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -6,8 +7,18 @@
 <title>외부 콘텐츠 | H2HCHIVE</title>
 
 <style>
+*{
+    box-sizing:border-box;
+}
+
+html,
 body{
     margin:0;
+    width:100%;
+    min-height:100%;
+}
+
+body{
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
     background:#f5f6f8;
     color:#222;
@@ -24,16 +35,28 @@ body{
 ========================= */
 
 .main-title{
-    margin-bottom:16px;
+    margin-bottom:14px;
+    padding-bottom:10px;
+    border-bottom:1px solid #ddd;
 }
 
 .main-title h1{
     display:inline-block;
+    position:relative;
     margin:0;
-    padding-bottom:8px;
-    font-size:1.2rem;
+    padding:0 0 10px;
+    font-size:1.1rem;
     font-weight:700;
-    border-bottom:3px solid #89CFF0;
+}
+
+.main-title h1::after{
+    content:"";
+    position:absolute;
+    left:0;
+    right:0;
+    bottom:-11px;
+    height:2px;
+    background:#89CFF0;
 }
 
 /* =========================
@@ -91,21 +114,20 @@ body{
 .search-area{
     display:flex;
     width:100%;
-    gap:8px;
     min-width:0;
 }
 
 .search-area input{
+    display:block;
     width:100%;
     min-width:0;
-    box-sizing:border-box;
-    padding:10px 11px;
+    padding:11px;
     border:1px solid #ddd;
     border-radius:9px;
     background:#fff;
     color:#333;
     font-family:inherit;
-    font-size:.75rem;
+    font-size:16px;
     outline:none;
 }
 
@@ -113,6 +135,73 @@ body{
     border-color:#89CFF0;
 }
 
+.search-area input::placeholder{
+    color:#aaa;
+    font-size:.8rem;
+}
+
+/* =========================
+   FLOATING SEARCH
+========================= */
+
+.floating-search{
+    position:fixed;
+    top:10px;
+    left:50%;
+    z-index:1000;
+
+    width:calc(100% - 32px);
+    max-width:868px;
+
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+
+    transform:translate(-50%,-150%);
+
+    transition:
+        transform .25s ease,
+        opacity .2s ease,
+        visibility .2s ease;
+}
+
+.floating-search.visible{
+    opacity:1;
+    visibility:visible;
+    pointer-events:auto;
+    transform:translate(-50%,0);
+}
+
+.floating-search .search-area{
+    padding:5px;
+    background:rgba(255,255,255,.96);
+    border:1px solid #e5e5e5;
+    border-radius:12px;
+    box-shadow:0 3px 14px rgba(0,0,0,.12);
+}
+
+.floating-search input{
+    display:block;
+    width:100%;
+    min-width:0;
+    padding:10px 12px;
+    border:1px solid #ddd;
+    border-radius:8px;
+    background:#fff;
+    color:#333;
+    font-family:inherit;
+    font-size:16px;
+    outline:none;
+}
+
+.floating-search input:focus{
+    border-color:#89CFF0;
+}
+
+.floating-search input::placeholder{
+    color:#aaa;
+    font-size:.8rem;
+}
 
 /* =========================
    SORT BUTTON
@@ -127,7 +216,7 @@ body{
 }
 
 .sort-button{
-    padding:0;
+    padding:6px 0;
     border:0;
     background:transparent;
     color:#aaa;
@@ -200,9 +289,6 @@ body{
     padding:12px 13px 13px;
 }
 
-
-/* 이름 */
-
 .content-category{
     margin-bottom:5px;
     color:#70b9d8;
@@ -210,9 +296,6 @@ body{
     font-weight:600;
     line-height:1.3;
 }
-
-
-/* 제목 */
 
 .content-title{
     margin-bottom:5px;
@@ -226,14 +309,10 @@ body{
     overflow:hidden;
 }
 
-
-/* 날짜 */
-
 .content-date{
     color:#999;
     font-size:.68rem;
 }
-
 
 /* =========================
    EMPTY
@@ -300,6 +379,21 @@ body{
 </head>
 
 <body>
+
+<!-- 플로팅 검색창 -->
+<div
+    class="floating-search"
+    id="floatingSearch"
+>
+    <div class="search-area">
+        <input
+            type="text"
+            id="floatingContentSearch"
+            placeholder="검색"
+            aria-label="외부 콘텐츠 플로팅 검색"
+        >
+    </div>
+</div>
 
 <div class="content-inner">
 
@@ -392,26 +486,19 @@ body{
 
     </div>
 
-
-    <!-- 검색 / 정렬 -->
+    <!-- 통합 검색 / 정렬 -->
     <div class="control-area">
 
         <div class="search-area">
 
             <input
                 type="text"
-                id="titleSearch"
-                placeholder="제목 검색"
-            >
-
-            <input
-                type="text"
-                id="dateSearch"
-                placeholder="날짜 검색"
+                id="contentSearch"
+                placeholder="검색"
+                aria-label="외부 콘텐츠 통합 검색"
             >
 
         </div>
-
 
         <div class="sort-select">
 
@@ -437,7 +524,6 @@ body{
 
     </div>
 
-
     <!-- 콘텐츠 -->
     <div
         class="content-area"
@@ -452,7 +538,6 @@ body{
 
 </div>
 
-
 <script>
 
 const JSON_URL = "external.json";
@@ -463,6 +548,23 @@ let currentCategory = "전체";
 
 let currentSort = "newest";
 
+let currentSearch = "";
+
+/* =========================
+   ELEMENTS
+========================= */
+
+const contentArea =
+    document.getElementById("contentArea");
+
+const contentSearch =
+    document.getElementById("contentSearch");
+
+const floatingSearch =
+    document.getElementById("floatingSearch");
+
+const floatingContentSearch =
+    document.getElementById("floatingContentSearch");
 
 /* =========================
    HTML ESCAPE
@@ -479,6 +581,51 @@ function escapeHtml(value){
 
 }
 
+/* =========================
+   SEARCH NORMALIZE
+========================= */
+
+function normalizeSearchText(value){
+
+    return String(value ?? "")
+        .normalize("NFKC")
+        .toLocaleLowerCase()
+        .replace(/[\s\p{P}\p{S}]/gu,"");
+
+}
+
+/* =========================
+   MEMBER ALIASES
+========================= */
+
+const MEMBER_ALIAS_GROUPS = [
+
+    ["지우"],
+    ["카르멘"],
+    ["유하"],
+    ["스텔라"],
+    ["주은"],
+    ["에이나"],
+    ["이안"],
+    ["예온"]
+
+];
+
+/* =========================
+   SEARCH SYNC
+========================= */
+
+function updateSearch(value){
+
+    currentSearch = value;
+
+    contentSearch.value = value;
+
+    floatingContentSearch.value = value;
+
+    renderContents();
+
+}
 
 /* =========================
    CATEGORY
@@ -500,6 +647,58 @@ function matchesCategory(item){
 
 }
 
+/* =========================
+   SEARCH MATCH
+========================= */
+
+function matchesSearch(item,keyword){
+
+    if(!keyword){
+        return true;
+    }
+
+    const title =
+        normalizeSearchText(item.title || "");
+
+    const categories =
+        Array.isArray(item.category)
+            ? item.category.join(" ")
+            : "";
+
+    const categoryText =
+        normalizeSearchText(categories);
+
+    // 일반 제목 검색
+    if(title.includes(keyword)){
+        return true;
+    }
+
+    // 멤버 이름 검색
+    if(categoryText.includes(keyword)){
+        return true;
+    }
+
+    // 멤버 별칭 검색
+    const matchedGroup =
+        MEMBER_ALIAS_GROUPS.find(group =>
+            group.some(alias =>
+                normalizeSearchText(alias) === keyword
+            )
+        );
+
+    if(matchedGroup){
+
+        return matchedGroup.some(alias =>
+            categoryText.includes(
+                normalizeSearchText(alias)
+            )
+        );
+
+    }
+
+    return false;
+
+}
 
 /* =========================
    FILTER / SORT
@@ -507,64 +706,45 @@ function matchesCategory(item){
 
 function getFilteredContents(){
 
-    const titleKeyword =
-        document
-            .getElementById("titleSearch")
-            .value
-            .trim()
-            .toLowerCase();
+    const keyword =
+        normalizeSearchText(currentSearch);
 
+    const isDateSearch =
+        /^[\d\s./-]+$/.test(currentSearch.trim());
 
-    const dateKeyword =
-        document
-            .getElementById("dateSearch")
-            .value
-            .trim()
-            .toLowerCase();
-
+    const searchDigits =
+        isDateSearch
+            ? currentSearch.replace(/\D/g,"")
+            : "";
 
     let result =
         contents.filter(item => {
-
-            const title =
-                String(
-                    item.title || ""
-                )
-                .toLowerCase();
-
-
-            const date =
-                String(
-                    item.date || ""
-                )
-                .toLowerCase();
-
 
             if(!matchesCategory(item)){
                 return false;
             }
 
+            const textMatch =
+                matchesSearch(item,keyword);
 
-            if(
-                titleKeyword &&
-                !title.includes(titleKeyword)
-            ){
-                return false;
-            }
+            const rawDate =
+                String(item.date || "")
+                    .replace(/\D/g,"");
 
+            const shortDate =
+                rawDate.length === 8
+                    ? rawDate.slice(2)
+                    : rawDate;
 
-            if(
-                dateKeyword &&
-                !date.includes(dateKeyword)
-            ){
-                return false;
-            }
+            const dateMatch =
+                searchDigits !== "" && (
+                    rawDate.includes(searchDigits) ||
+                    shortDate.includes(searchDigits)
+                );
 
-
-            return true;
+            return textMatch || dateMatch;
 
         });
-
 
     result.sort((a,b) => {
 
@@ -574,32 +754,23 @@ function getFilteredContents(){
         const dateB =
             String(b.date || "");
 
-
         if(dateA === dateB){
             return 0;
         }
 
-
         if(currentSort === "oldest"){
 
-            return dateA.localeCompare(
-                dateB
-            );
+            return dateA.localeCompare(dateB);
 
         }
 
-
-        return dateB.localeCompare(
-            dateA
-        );
+        return dateB.localeCompare(dateA);
 
     });
-
 
     return result;
 
 }
-
 
 /* =========================
    RENDER
@@ -607,15 +778,8 @@ function getFilteredContents(){
 
 function renderContents(){
 
-    const contentArea =
-        document.getElementById(
-            "contentArea"
-        );
-
-
     const result =
         getFilteredContents();
-
 
     if(result.length === 0){
 
@@ -629,22 +793,15 @@ function renderContents(){
 
     }
 
-
     contentArea.innerHTML =
         result
             .map(item => {
 
                 const title =
-                    escapeHtml(
-                        item.title
-                    );
-
+                    escapeHtml(item.title);
 
                 const date =
-                    escapeHtml(
-                        item.date
-                    );
-
+                    escapeHtml(item.date);
 
                 /*
                  * external.json에는
@@ -652,30 +809,22 @@ function renderContents(){
                  */
 
                 const videoId =
-                    String(
-                        item.id || ""
-                    ).trim();
-
+                    String(item.id || "").trim();
 
                 const url =
                     videoId
                         ? `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`
                         : "#";
 
-
                 const thumbnail =
                     videoId
                         ? `https://img.youtube.com/vi/${encodeURIComponent(videoId)}/hqdefault.jpg`
                         : "";
 
-
                 const categories =
-                    Array.isArray(
-                        item.category
-                    )
+                    Array.isArray(item.category)
                         ? item.category.join(" · ")
                         : "";
-
 
                 return `
                     <a
@@ -702,38 +851,25 @@ function renderContents(){
 
                         </div>
 
-
                         <div class="content-info">
-
-
-                            <!-- 이름 -->
 
                             ${
                                 categories
                                     ? `
                                         <div class="content-category">
-                                            ${escapeHtml(
-                                                categories
-                                            )}
+                                            ${escapeHtml(categories)}
                                         </div>
                                       `
                                     : ""
                             }
 
-
-                            <!-- 제목 -->
-
                             <div class="content-title">
                                 ${title}
                             </div>
 
-
-                            <!-- 날짜 -->
-
                             <div class="content-date">
                                 ${date}
                             </div>
-
 
                         </div>
 
@@ -745,7 +881,6 @@ function renderContents(){
 
 }
 
-
 /* =========================
    CATEGORY EVENTS
 ========================= */
@@ -754,59 +889,42 @@ document
     .querySelectorAll(".category")
     .forEach(button => {
 
-        button.addEventListener(
-            "click",
-            () => {
+        button.addEventListener("click",() => {
 
-                document
-                    .querySelectorAll(
-                        ".category"
-                    )
-                    .forEach(item => {
+            document
+                .querySelectorAll(".category")
+                .forEach(item => {
+                    item.classList.remove("active");
+                });
 
-                        item.classList.remove(
-                            "active"
-                        );
+            button.classList.add("active");
 
-                    });
+            currentCategory =
+                button.dataset.category;
 
+            renderContents();
 
-                button.classList.add(
-                    "active"
-                );
-
-
-                currentCategory =
-                    button.dataset.category;
-
-
-                renderContents();
-
-            }
-        );
+        });
 
     });
-
 
 /* =========================
    SEARCH EVENTS
 ========================= */
 
-document
-    .getElementById("titleSearch")
-    .addEventListener(
-        "input",
-        renderContents
-    );
+contentSearch.addEventListener(
+    "input",
+    () => {
+        updateSearch(contentSearch.value);
+    }
+);
 
-
-document
-    .getElementById("dateSearch")
-    .addEventListener(
-        "input",
-        renderContents
-    );
-
+floatingContentSearch.addEventListener(
+    "input",
+    () => {
+        updateSearch(floatingContentSearch.value);
+    }
+);
 
 /* =========================
    SORT EVENTS
@@ -816,39 +934,111 @@ document
     .querySelectorAll(".sort-button")
     .forEach(button => {
 
-        button.addEventListener(
-            "click",
-            () => {
+        button.addEventListener("click",() => {
 
-                document
-                    .querySelectorAll(
-                        ".sort-button"
-                    )
-                    .forEach(item => {
+            document
+                .querySelectorAll(".sort-button")
+                .forEach(item => {
+                    item.classList.remove("active");
+                });
 
-                        item.classList.remove(
-                            "active"
-                        );
+            button.classList.add("active");
 
-                    });
+            currentSort =
+                button.dataset.sort;
 
+            renderContents();
 
-                button.classList.add(
-                    "active"
-                );
-
-
-                currentSort =
-                    button.dataset.sort;
-
-
-                renderContents();
-
-            }
-        );
+        });
 
     });
 
+/* =========================
+   FLOATING SEARCH CONTROL
+========================= */
+
+let lastScrollY = window.scrollY;
+
+let floatingSearchFocused = false;
+
+function showFloatingSearch(){
+
+    floatingSearch.classList.add("visible");
+
+}
+
+function hideFloatingSearch(){
+
+    if(floatingSearchFocused){
+        return;
+    }
+
+    floatingSearch.classList.remove("visible");
+
+}
+
+/* 검색창 포커스 유지 */
+
+floatingContentSearch.addEventListener("focus",() => {
+
+    floatingSearchFocused = true;
+
+    showFloatingSearch();
+
+});
+
+/* 검색창에서 포커스가 빠졌을 때 */
+
+floatingContentSearch.addEventListener("blur",() => {
+
+    floatingSearchFocused = false;
+
+    if(window.scrollY < 220){
+
+        hideFloatingSearch();
+
+    }
+
+});
+
+/* 스크롤 방향에 따라 표시 */
+
+window.addEventListener("scroll",() => {
+
+    const currentScrollY = window.scrollY;
+
+    const scrollDifference =
+        currentScrollY - lastScrollY;
+
+    /*
+     * 입력 중에는 스크롤 위치와 관계없이
+     * 플로팅 검색창을 계속 표시
+     */
+
+    if(
+        floatingSearchFocused ||
+        document.activeElement === floatingContentSearch
+    ){
+
+        showFloatingSearch();
+
+    }else if(currentScrollY < 220){
+
+        hideFloatingSearch();
+
+    }else if(scrollDifference > 5){
+
+        hideFloatingSearch();
+
+    }else if(scrollDifference < -5){
+
+        showFloatingSearch();
+
+    }
+
+    lastScrollY = currentScrollY;
+
+},{passive:true});
 
 /* =========================
    LOAD JSON
@@ -856,17 +1046,10 @@ document
 
 async function loadContents(){
 
-    const contentArea =
-        document.getElementById(
-            "contentArea"
-        );
-
-
     try{
 
         const response =
             await fetch(JSON_URL);
-
 
         if(!response.ok){
 
@@ -876,10 +1059,8 @@ async function loadContents(){
 
         }
 
-
         const data =
             await response.json();
-
 
         if(!Array.isArray(data)){
 
@@ -889,17 +1070,13 @@ async function loadContents(){
 
         }
 
-
         contents = data;
 
-
         renderContents();
-
 
     }catch(error){
 
         console.error(error);
-
 
         contentArea.innerHTML = `
             <div class="empty">
@@ -910,7 +1087,6 @@ async function loadContents(){
     }
 
 }
-
 
 loadContents();
 

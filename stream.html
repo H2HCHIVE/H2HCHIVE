@@ -1,68 +1,321 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>스밍리스트 | H2HCHIVE</title>
 
 <style>
-body{
-    margin:0;
-    background:#f5f6f8;
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-    color:#222;
+* {
+    box-sizing: border-box;
 }
 
-.container{
-    max-width:420px;
-    margin:0 auto;
-    padding:24px 16px 60px;
+body {
+    margin: 0;
+    background: #f5f6f8;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: #222;
 }
 
-.back-btn{
-    display:inline-block;
-    text-decoration:none;
-    color:#222;
-    font-size:1.5rem;
-    margin-bottom:20px;
+.container {
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 36px 16px calc(90px + env(safe-area-inset-bottom, 0px));
 }
 
-.stream-title{
-    font-size:1rem;
-    font-weight:700;
-    margin-bottom:12px;
+/* 원클릭 제목 */
+
+.stream-title {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 14px;
 }
 
-.stream-grid{
-    display:grid;
-    grid-template-columns:repeat(2,1fr);
-    gap:10px;
-    margin-bottom:20px;
+/* 서비스 탭 */
+
+.service-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+    margin-bottom: 0;
 }
 
-.stream-box{
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    height:56px;
-    background:#fff;
-    border-radius:14px;
-    text-decoration:none;
-    color:#222;
-    font-weight:700;
-    box-shadow:0 2px 8px rgba(0,0,0,.06);
-    transition:.15s;
+.service-tab {
+    height: 43px;
+    border: none;
+    border-radius: 12px;
+    background: #fff;
+    color: #777;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .04);
+    -webkit-tap-highlight-color: transparent;
+    transition: background .2s, transform .15s;
 }
 
-.stream-box:active{
-    transform:scale(.97);
+.service-tab:active {
+    transform: scale(.96);
 }
 
-.image{
-    width:100%;
-    display:block;
-    border-radius:18px;
-    box-shadow:0 4px 12px rgba(0,0,0,.08);
+.service-tab.active {
+    background: #89CFF0;
+    color: #222;
+}
+
+/* 스밍리스트 이미지 */
+
+.image {
+    width: 100%;
+    display: block;
+    border-radius: 18px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .08);
+    margin-top: 28px;
+    margin-bottom: 26px;
+}
+
+/* =========================
+   FLOATING OVERLAY
+========================= */
+
+.stream-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    background: rgba(0, 0, 0, .48);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .22s ease, visibility .22s ease;
+}
+
+.stream-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* 플로팅 패널 */
+
+.stream-popup {
+    width: 100%;
+    max-width: 388px;
+    max-height: 80vh;
+    overflow-y: auto;
+    padding: 20px;
+    border-radius: 22px;
+    background: #f5f6f8;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, .18);
+    transform: translateY(15px) scale(.97);
+    transition: transform .22s ease;
+}
+
+.stream-overlay.active .stream-popup {
+    transform: translateY(0) scale(1);
+}
+
+/* 패널 상단 */
+
+.popup-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+.popup-title {
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.popup-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 50%;
+    background: #fff;
+    color: #555;
+    font-size: 21px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* 스밍 버튼 */
+
+.stream-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.stream-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 56px;
+    background: #fff;
+    border-radius: 14px;
+    text-decoration: none;
+    color: #222;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .06);
+    transition: transform .15s;
+}
+
+.stream-box:active {
+    transform: scale(.97);
+}
+
+/* 지니, 벅스 버튼 */
+
+.service-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 56px;
+    border: none;
+    border-radius: 14px;
+    background: #fff;
+    color: #999;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .06);
+}
+
+/* 라디오 */
+
+.radio-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.radio-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 76px;
+    border: none;
+    border-radius: 14px;
+    background: #fff;
+    color: #222;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .06);
+    transition: transform .15s;
+}
+
+.radio-box span {
+    margin-top: 5px;
+    color: #888;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.radio-box:active {
+    transform: scale(.97);
+}
+
+.radio-guide {
+    margin-top: 13px;
+    padding: 13px;
+    border-radius: 12px;
+    background: #fff;
+    color: #777;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* 패널 콘텐츠 전환 */
+
+.popup-content {
+    display: none;
+}
+
+.popup-content.active {
+    display: block;
+}
+
+/* =========================
+   FIXED BOTTOM NAVIGATION
+========================= */
+
+.bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9000;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: rgba(255, 255, 255, .97);
+    border-top: 1px solid #e8e8e8;
+    box-shadow: 0 -3px 14px rgba(0, 0, 0, .06);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: transform .25s ease, opacity .2s ease;
+}
+
+.bottom-nav.hidden {
+    transform: translateY(100%);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.bottom-nav a {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 42px;
+    padding: 0 2px;
+    color: #777;
+    text-decoration: none;
+    font-size: .75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.bottom-nav a.active {
+    color: #222;
+    font-weight: 800;
+    position: relative;
+}
+
+.bottom-nav a.active::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: 28%;
+    right: 28%;
+    height: 3px;
+    border-radius: 4px;
+    background: #89CFF0;
+}
+
+@media (max-width: 360px) {
+    .bottom-nav a {
+        font-size: .68rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bottom-nav {
+        transition: none;
+    }
 }
 </style>
 </head>
@@ -71,35 +324,22 @@ body{
 
 <div class="container">
 
-    <a href="index.html" class="back-btn">←</a>
+    <!-- 원클릭 영역 -->
 
     <div class="stream-title">
-        🎵 스밍 원클릭 (멜론)
+         스밍 원클릭
     </div>
 
-    <div class="stream-grid">
+    <!-- 서비스 탭 -->
 
-        <a href="melonapp://play?ctype=1&menuid=1000002721&cid=602313594,603284438,601332163,600320356,603038071"
-           class="stream-box">
-           1
-        </a>
-
-        <a href="melonapp://play?ctype=1&menuid=1000002721&cid=602313594,602733454,601332163,39161085,602313595"
-           class="stream-box">
-           2
-        </a>
-
-        <a href="melonapp://play?ctype=1&menuid=1000002721&cid=602313594,603284438,601332163,600320356,602733454"
-           class="stream-box">
-           3
-        </a>
-
-        <a href="melonapp://play?ctype=1&menuid=1000002721&cid=602313594,603284438,601332163,39161085"
-           class="stream-box">
-           4
-        </a>
-
+    <div class="service-tabs">
+        <button class="service-tab" data-tab="melon">멜론</button>
+        <button class="service-tab" data-tab="genie">지니</button>
+        <button class="service-tab" data-tab="bugs">벅스</button>
+        <button class="service-tab" data-tab="radio">라디오</button>
     </div>
+
+    <!-- 스밍리스트 이미지 -->
 
     <img
         src="ICONICHEART-KoreanVer-sming.jpg"
@@ -108,6 +348,241 @@ body{
     >
 
 </div>
+
+<!-- =========================
+     FLOATING OVERLAY
+========================= -->
+
+<div class="stream-overlay" id="streamOverlay">
+
+    <div class="stream-popup" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
+
+        <!-- 패널 상단 -->
+
+        <div class="popup-header">
+            <div class="popup-title" id="popupTitle">멜론 스밍</div>
+
+            <button class="popup-close" id="popupClose" type="button" aria-label="닫기">
+                ×
+            </button>
+        </div>
+
+        <!-- 멜론 -->
+
+        <div class="popup-content" id="melon">
+
+            <div class="stream-grid">
+
+                <a href="melonapp://play?ctype=1&menuid=1000002721&cid=602313594,603284438,601332163,600320356,603038071"
+                   class="stream-box">
+                    1번
+                </a>
+
+                <a href="melonapp://play?ctype=1&menuid=1000002721&cid=602313594,602733454,601332163,39161085,602313595"
+                   class="stream-box">
+                    2번
+                </a>
+
+                <a href="melonapp://play?ctype=1&menuid=1000002721&cid=602313594,603284438,601332163,600320356,602733454"
+                   class="stream-box">
+                    3번
+                </a>
+
+                <a href="melonapp://play?ctype=1&menuid=1000002721&cid=602313594,603284438,601332163,39161085"
+                   class="stream-box">
+                    4번
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- 지니 -->
+
+        <div class="popup-content" id="genie">
+
+            <button class="service-placeholder" type="button">
+                지니 음원 바로가기
+            </button>
+
+        </div>
+
+        <!-- 벅스 -->
+
+        <div class="popup-content" id="bugs">
+
+            <button class="service-placeholder" type="button">
+                벅스 음원 바로가기
+            </button>
+
+        </div>
+
+        <!-- 라디오 -->
+
+        <div class="popup-content" id="radio">
+
+            <div class="radio-grid">
+
+                <a class="radio-box"
+                   href="sms:%238910?body=%ED%95%98%EC%B8%A0%ED%88%AC%ED%95%98%EC%B8%A0%EC%9D%98%20Lemon%20Tang%20%EC%8B%A0%EC%B2%AD%ED%95%A9%EB%8B%88%EB%8B%A4!">
+                    KBS
+                    <span>#8910</span>
+                </a>
+
+                <a class="radio-box"
+                   href="sms:%238000?body=%ED%95%98%EC%B8%A0%ED%88%AC%ED%95%98%EC%B8%A0%EC%9D%98%20Lemon%20Tang%20%EC%8B%A0%EC%B2%AD%ED%95%A9%EB%8B%88%EB%8B%A4!">
+                    MBC
+                    <span>#8000</span>
+                </a>
+
+                <a class="radio-box"
+                   href="sms:%231077?body=%ED%95%98%EC%B8%A0%ED%88%AC%ED%95%98%EC%B8%A0%EC%9D%98%20Lemon%20Tang%20%EC%8B%A0%EC%B2%AD%ED%95%A9%EB%8B%88%EB%8B%A4!">
+                    SBS
+                    <span>#1077</span>
+                </a>
+
+            </div>
+
+            <div class="radio-guide">
+                <strong>신청 문구</strong><br>
+                하츠투하츠의 Lemon Tang 신청합니다!
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- 하단 메뉴 -->
+
+<nav class="bottom-nav" aria-label="주요 메뉴">
+    <a href="stream.html" class="active" aria-current="page">스밍</a>
+    <a href="schedule.html">일정</a>
+    <a href="index.html">홈</a>
+    <a href="content.html">콘텐츠</a>
+    <a href="archive.html">아카이브</a>
+</nav>
+
+<script>
+
+/* =========================
+   FLOATING PANEL CONTROL
+========================= */
+
+const serviceTabs = document.querySelectorAll(".service-tab");
+const streamOverlay = document.getElementById("streamOverlay");
+const popupClose = document.getElementById("popupClose");
+const popupTitle = document.getElementById("popupTitle");
+const popupContents = document.querySelectorAll(".popup-content");
+
+const serviceNames = {
+    melon: "멜론 스밍",
+    genie: "지니 스밍",
+    bugs: "벅스 스밍",
+    radio: "라디오 신청"
+};
+
+/* 탭 클릭 시 패널 열기 */
+
+serviceTabs.forEach(tab => {
+    tab.addEventListener("click", () => {
+
+        const target = tab.dataset.tab;
+
+        serviceTabs.forEach(item => {
+            item.classList.toggle("active", item === tab);
+        });
+
+        popupContents.forEach(content => {
+            content.classList.toggle("active", content.id === target);
+        });
+
+        popupTitle.textContent = serviceNames[target];
+
+        streamOverlay.classList.add("active");
+        document.body.style.overflow = "hidden";
+    });
+});
+
+/* 패널 닫기 */
+
+function closePopup() {
+    streamOverlay.classList.remove("active");
+    document.body.style.overflow = "";
+
+    serviceTabs.forEach(tab => {
+        tab.classList.remove("active");
+    });
+
+    popupContents.forEach(content => {
+        content.classList.remove("active");
+    });
+}
+
+/* X 버튼 */
+
+popupClose.addEventListener("click", closePopup);
+
+/* 패널 바깥 클릭 */
+
+streamOverlay.addEventListener("click", event => {
+    if (event.target === streamOverlay) {
+        closePopup();
+    }
+});
+
+/* ESC 키 */
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && streamOverlay.classList.contains("active")) {
+        closePopup();
+    }
+});
+
+/* =========================
+   하단 메뉴 스크롤 제어
+========================= */
+
+const bottomNav = document.querySelector(".bottom-nav");
+
+let lastScrollY = window.scrollY;
+let scrollStopTimer = null;
+
+function showBottomNav() {
+    bottomNav.classList.remove("hidden");
+}
+
+function hideBottomNav() {
+    bottomNav.classList.add("hidden");
+}
+
+window.addEventListener("scroll", () => {
+
+    const currentScrollY = window.scrollY;
+    const difference = currentScrollY - lastScrollY;
+
+    clearTimeout(scrollStopTimer);
+
+    if (streamOverlay.classList.contains("active")) {
+        showBottomNav();
+    } else if (currentScrollY <= 10) {
+        showBottomNav();
+    } else if (difference > 5) {
+        hideBottomNav();
+    } else if (difference < -5) {
+        showBottomNav();
+    }
+
+    lastScrollY = currentScrollY;
+
+    scrollStopTimer = setTimeout(() => {
+        showBottomNav();
+    }, 200);
+
+}, { passive: true });
+
+</script>
 
 </body>
 </html>
